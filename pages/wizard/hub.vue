@@ -54,9 +54,9 @@
 		<view class="dock-wrap">
 			<room-dock
 				selection="wizard"
-				@room="goStub('房间')"
-				@craft="goStub('传艺')"
-				@ask="goStub('问艺')"
+				chrome="tabBar"
+				primary-action="chat"
+				@primary="goRoom"
 				@wizard="() => {}"
 			/>
 		</view>
@@ -72,7 +72,8 @@ import {
 	clearSpiritMissing,
 	getWizardState
 } from '../../common/wizard/session.js'
-import { getAccessToken, getApiBaseURL } from '../../common/config.js'
+import { getApiBaseURL } from '../../common/config.js'
+import { openSession, currentAccessToken } from '../../common/auth/session.js'
 
 export default {
 	components: { RoomDock },
@@ -89,12 +90,14 @@ export default {
 	},
 	methods: {
 		async bootstrap() {
-			if (!getApiBaseURL() || !getAccessToken()) {
+			if (!getApiBaseURL()) {
 				this.ready = false
 				return
 			}
 			this.loading = true
 			try {
+				await openSession()
+				await currentAccessToken()
 				await refreshBootstrap()
 				this.ready = spiritReady()
 				if (getWizardState().hasSpirit) clearSpiritMissing()
@@ -114,8 +117,8 @@ export default {
 			}
 			uni.navigateTo({ url: map[entry.id] })
 		},
-		goStub(name) {
-			uni.showToast({ title: `${name}入口尚未接入`, icon: 'none' })
+		goRoom() {
+			uni.reLaunch({ url: '/pages/room/home' })
 		}
 	}
 }
