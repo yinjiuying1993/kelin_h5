@@ -2,6 +2,17 @@
 
 刻灵 H5（uni-app）。对齐 iOS：`LaunchGate` 匿名 Supabase 会话 → `GET /bootstrap` → 房间首页；巫师 live API；底栏仅 **房间 + 巫师**。
 
+## App Icon
+
+来源：iOS `Kelin/Assets.xcassets/AppIcon.appiconset/AppIcon.png`（经 store `media/app-icons/`）。
+
+| 用途 | 路径 |
+|------|------|
+| Favicon 32 / 192 | `static/favicon-32.png`、`static/favicon.png` |
+| Logo / 启动标 | `static/logo.png`、`static/icons/AppIcon-192.png` |
+| PWA / 源图 | `static/icons/AppIcon-{192,512,1024}.png`、`static/site.webmanifest` |
+| uni-app 打包 | `manifest.json` → `app-plus.distribute` android/ios icons |
+
 ## 运行配置（与 iOS 同键）
 
 与 iOS `AppConfig` / Android `secrets.properties` **完全相同**的四个键：

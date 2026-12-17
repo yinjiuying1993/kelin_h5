@@ -1,7 +1,7 @@
 {
-    "name" : "Keling",
+    "name" : "刻灵",
     "appid" : "",
-    "description" : "",
+    "description" : "寄灵 · 相处会在身上留下痕迹",
     "versionName" : "1.0.0",
     "versionCode" : "100",
     "transformPx" : false,
@@ -38,13 +38,55 @@
                     "<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
                     "<uses-feature android:name=\"android.hardware.camera\"/>",
                     "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
-                ]
+                ],
+                "icons" : {
+                    "hdpi" : "static/icons/android-hdpi.png",
+                    "xhdpi" : "static/icons/android-xhdpi.png",
+                    "xxhdpi" : "static/icons/android-xxhdpi.png",
+                    "xxxhdpi" : "static/icons/android-xxxhdpi.png"
+                }
             },
             /* ios打包配置 */
-            "ios" : {},
+            "ios" : {
+                "icons" : {
+                    "appstore" : "static/icons/AppIcon-1024.png",
+                    "ipad" : {
+                        "app" : "static/icons/AppIcon-192.png",
+                        "app@2x" : "static/icons/AppIcon-192.png",
+                        "notification" : "static/favicon-32.png",
+                        "notification@2x" : "static/icons/apple-touch-icon.png",
+                        "proapp@2x" : "static/icons/AppIcon-192.png",
+                        "settings" : "static/favicon-32.png",
+                        "settings@2x" : "static/favicon.png",
+                        "spotlight" : "static/favicon-32.png",
+                        "spotlight@2x" : "static/icons/apple-touch-icon.png"
+                    },
+                    "iphone" : {
+                        "app@2x" : "static/icons/apple-touch-icon.png",
+                        "app@3x" : "static/icons/AppIcon-192.png",
+                        "notification@2x" : "static/favicon-32.png",
+                        "notification@3x" : "static/favicon.png",
+                        "settings@2x" : "static/favicon-32.png",
+                        "settings@3x" : "static/favicon.png",
+                        "spotlight@2x" : "static/favicon.png",
+                        "spotlight@3x" : "static/icons/apple-touch-icon.png"
+                    }
+                }
+            },
             /* SDK配置 */
             "sdkConfigs" : {}
         }
+    },
+    /* H5 站点图标与标题 */
+    "h5" : {
+        "title" : "刻灵",
+        "router" : {
+            "mode" : "hash"
+        },
+        "devServer" : {
+            "https" : false
+        },
+        "template" : "index.html"
     },
     /* 快应用特有相关 */
     "quickapp" : {},
