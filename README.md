@@ -2,46 +2,51 @@
 
 刻灵 H5（uni-app）。对齐 iOS：`LaunchGate` 匿名 Supabase 会话 → `GET /bootstrap` → 房间首页；巫师 live API；底栏仅 **房间 + 巫师**。
 
-对照简报：`internal/ios-room-auth-h5.md`（项目 Agent Store）。
+## 运行配置（与 iOS 同键）
+
+与 iOS `AppConfig` / Android `secrets.properties` **完全相同**的四个键：
+
+| Key | 含义 |
+|-----|------|
+| `SUPABASE_URL` | Supabase 项目 URL |
+| `SUPABASE_ANON_KEY` | Anon / publishable key |
+| `API_BASE_URL` | Kelin 业务 API base |
+| `APP_ENV` | `dev` \| `prod` |
+
+校验与 iOS/Android 一致：缺键 → `缺少配置：KEY`；`REPLACE_WITH_` / `$(` → `配置仍是占位符：KEY`；非法 URL / `APP_ENV` 非法同样拦截。启动失败页标题：**应用配置不可用**。
+
+### 本地怎么配（推荐）
+
+```bash
+# 1) 与 Android 同构的示例
+cp secrets.properties.example secrets.properties   # 可作记事本，H5 不直接读此文件
+
+# 2) H5 实际加载：复制 JSON 并填真实值（已 gitignore）
+cp static/kelin.config.example.json static/kelin.config.json
+# 编辑 static/kelin.config.json
+
+# 或填 JS 模块（仓库内模板，勿提交生产密钥）
+# 编辑 common/app-config.local.js
+```
+
+示例文件：
+
+- `secrets.properties.example`（对齐 Android）
+- `static/kelin.config.example.json`
+- `common/app-config.local.example.js`
+- `.env.example`（若用 Vite：`VITE_SUPABASE_URL` 等亦可）
+
+也可用 URL query / `window.__KELIN_CONFIG__` 临时注入（键名仍为 `SUPABASE_*` / `API_BASE_URL` / `APP_ENV`）。
 
 ## 启动链（无登录页）
 
-与 iOS 一致，**没有**邮箱/密码/OAuth UI：
+1. 加载并校验上述四键  
+2. `GET {API_BASE_URL}/health/live`（无 Bearer）  
+3. 恢复或匿名创建 Supabase 会话  
+4. `GET /api/v1/bootstrap`（Bearer）  
+5. 有 spirit → 房间；无 spirit → 启动提示（孵化尚未接入）
 
-1. 读取 `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `API_BASE_URL`（及可选 `APP_ENV`）
-2. `GET {API_BASE_URL}/health/live`（无 Bearer）
-3. 恢复或匿名创建 Supabase 会话（`POST /auth/v1/signup` `{}`，同 Android REST）
-4. `GET /api/v1/bootstrap`（Bearer）
-5. 有 spirit → `pages/room/home`；无 spirit → 启动页提示（孵化尚未接入）
+## 房间 / Dock
 
-## 运行时配置
-
-与 iOS `AppConfig` 同键。注入方式（任选）：
-
-| 方式 | 说明 |
-|------|------|
-| URL query | `?supabaseURL=&supabaseAnonKey=&apiBaseURL=&appEnv=dev` |
-| localStorage | `kelin.supabaseURL` / `kelin.supabaseAnonKey` / `kelin.apiBaseURL` / `kelin.appEnv` |
-| `window.__KELIN_CONFIG__` | `{ SUPABASE_URL, SUPABASE_ANON_KEY, API_BASE_URL, APP_ENV }` |
-
-不发明 sample-secret 门禁。
-
-## 房间首页
-
-- 布局：顶栏 → 场景 → 状态文案 → Dock
-- 精灵 body：**仅** `room.stage_image_key` → `/static/spirit/{whelp,formed,awake}.png`（iOS SpiritWhelp / Formed / Awake 同源切图）。**不用** 3D / USDZ / GLB；**不用** `avatar_url` 驱动中央外形
-- `avatar_url` 仅用于更多抽屉目录头像（`GET /spirits/me`）
-- 召回：`POST /recall` + 持久化 `client_id`
-
-## Dock
-
-仅两槽：**房间**（左键文案随 `chat|social|recall|history` 变化）+ **巫师**。已去掉传艺 / 问艺。
-
-## 已接线接口
-
-- Auth：Supabase anonymous + refresh
-- `GET /health/live`
-- `GET /api/v1/bootstrap`
-- `GET /api/v1/spirits/me`
-- `POST /api/v1/recall`
-- Wizard：`POST /wizard/*`、`GET /wizard/readings*`
+- 精灵 body：`stage_image_key` → `/static/spirit/{whelp,formed,awake}.png`（无 3D）
+- Dock：仅房间 + 巫师

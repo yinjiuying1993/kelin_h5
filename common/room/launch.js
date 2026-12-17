@@ -3,7 +3,14 @@
  * config → health/live → restore/anon Supabase → bootstrap → Room or needsAgreement.
  * No login UI.
  */
-import { isConfigReady, configMissingKeys } from '../config.js'
+import {
+	ensureConfigLoaded,
+	isConfigReady,
+	configMissingKeys,
+	getLastConfigError,
+	configErrorToUserMessage,
+	getConfigSetupHint
+} from '../config.js'
 import { fetchHealthLive } from '../api/health.js'
 import { openSession, getAccountUserId, peekSession } from '../auth/session.js'
 import {
@@ -26,10 +33,16 @@ export const LaunchPhase = {
 }
 
 export async function performLaunch() {
+	await ensureConfigLoaded()
+
 	if (!isConfigReady()) {
+		const err = getLastConfigError()
 		return {
 			phase: LaunchPhase.CONFIG_MISSING,
 			missing: configMissingKeys(),
+			configError: err,
+			configMessage: configErrorToUserMessage(err),
+			setupHint: getConfigSetupHint(),
 			error: null
 		}
 	}
@@ -47,10 +60,7 @@ export async function performLaunch() {
 	}
 
 	try {
-		const existing = peekSession()
-		if (!existing) {
-			/* phase signaling for UI */
-		}
+		peekSession()
 		await openSession()
 	} catch (err) {
 		const cached = tryOfflineFromCache()
