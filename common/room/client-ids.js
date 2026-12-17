@@ -5,6 +5,7 @@ import { uuidv4 } from '../wizard/uuid.js'
 
 const PREFIX = 'kelin.client_id.'
 export const RECALL_KEY = 'recall'
+export const HATCH_KEY = 'hatch.create_spirit'
 
 function storageKey(key, accountUserID) {
 	return `${PREFIX}${accountUserID || 'anon'}.${key}`
