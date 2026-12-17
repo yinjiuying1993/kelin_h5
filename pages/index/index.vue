@@ -1,52 +1,35 @@
 <template>
-	<view class="content">
-		<image class="logo" src="/static/logo.png"></image>
-		<view class="text-area">
-			<text class="title">{{title}}</text>
-		</view>
+	<view class="boot">
+		<text class="brand">刻灵</text>
+		<text class="hint">正在进入巫师…</text>
 	</view>
 </template>
 
 <script>
-	export default {
-		data() {
-			return {
-				title: 'Hello'
-			}
-		},
-		onLoad() {
-
-		},
-		methods: {
-
-		}
+export default {
+	onLoad() {
+		uni.reLaunch({ url: '/pages/wizard/hub' })
 	}
+}
 </script>
 
 <style>
-	.content {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.logo {
-		height: 200rpx;
-		width: 200rpx;
-		margin-top: 200rpx;
-		margin-left: auto;
-		margin-right: auto;
-		margin-bottom: 50rpx;
-	}
-
-	.text-area {
-		display: flex;
-		justify-content: center;
-	}
-
-	.title {
-		font-size: 36rpx;
-		color: #8f8f94;
-	}
+.boot {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	background: #0e1016;
+}
+.brand {
+	font-size: 28px;
+	font-family: 'Songti SC', 'Noto Serif SC', serif;
+	color: #f3f4f6;
+}
+.hint {
+	font-size: 13px;
+	color: #9ca3af;
+}
 </style>

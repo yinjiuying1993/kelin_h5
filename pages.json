@@ -1,17 +1,68 @@
 {
-	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+	"pages": [
+		{
+			"path": "pages/wizard/hub",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "巫师",
+				"backgroundColor": "#0E1016"
+			}
+		},
+		{
+			"path": "pages/wizard/birth-form",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "排盘",
+				"backgroundColor": "#0E1016"
+			}
+		},
+		{
+			"path": "pages/wizard/divination-form",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "求签",
+				"backgroundColor": "#0E1016"
+			}
+		},
+		{
+			"path": "pages/wizard/tarot-form",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "塔罗",
+				"backgroundColor": "#0E1016"
+			}
+		},
+		{
+			"path": "pages/wizard/waiting",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "推演中",
+				"backgroundColor": "#12141C",
+				"app-plus": {
+					"popGesture": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/wizard/result",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "结果",
+				"backgroundColor": "#0E1016"
+			}
+		},
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "uni-app"
+				"navigationBarTitleText": "刻灵"
 			}
 		}
 	],
 	"globalStyle": {
-		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "uni-app",
-		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#F8F8F8"
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "刻灵",
+		"navigationBarBackgroundColor": "#0E1016",
+		"backgroundColor": "#0E1016"
 	},
 	"uniIdRouter": {}
 }

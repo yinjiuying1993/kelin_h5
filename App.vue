@@ -1,17 +1,21 @@
 <script>
 	export default {
-		onLaunch: function() {
-			console.log('App Launch')
+		onLaunch() {
+			console.log('Kelin H5 Launch')
 		},
-		onShow: function() {
-			console.log('App Show')
+		onShow() {
+			console.log('Kelin H5 Show')
 		},
-		onHide: function() {
-			console.log('App Hide')
+		onHide() {
+			console.log('Kelin H5 Hide')
 		}
 	}
 </script>
 
 <style>
-	/*每个页面公共css */
+	page {
+		background-color: #0e1016;
+		color: #f3f4f6;
+		font-family: 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+	}
 </style>
