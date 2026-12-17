@@ -1,7 +1,8 @@
 /**
  * Cold-start chain aligned with iOS AppState.performLaunch:
- * config → health/live → restore/anon Supabase → bootstrap → Room or needsAgreement.
- * No login UI.
+ * config → health/live → restore/anon Supabase → bootstrap →
+ * (no spirit → auto hatch POST /spirits) → Room.
+ * No login UI. Hatch agreement is acknowledged programmatically (H5).
  */
 import {
 	ensureConfigLoaded,
@@ -20,6 +21,7 @@ import {
 	hasSpirit,
 	getRoomState
 } from './session.js'
+import { runAutoHatch } from './hatch.js'
 import { AppError, AppErrorCode } from '../api/errors.js'
 
 export const LaunchPhase = {
@@ -27,12 +29,17 @@ export const LaunchPhase = {
 	LAUNCHING: 'launching',
 	SIGNING_IN: 'signingInAnonymously',
 	BOOTSTRAP: 'requestingBootstrap',
-	NEEDS_AGREEMENT: 'needsAgreement',
+	HATCHING: 'hatching',
 	READY: 'ready',
 	ERROR: 'recoverableError'
 }
 
-export async function performLaunch() {
+export async function performLaunch(onPhase) {
+	const setPhase = (phase) => {
+		if (typeof onPhase === 'function') onPhase(phase)
+	}
+
+	setPhase(LaunchPhase.LAUNCHING)
 	await ensureConfigLoaded()
 
 	if (!isConfigReady()) {
@@ -60,6 +67,7 @@ export async function performLaunch() {
 	}
 
 	try {
+		setPhase(LaunchPhase.SIGNING_IN)
 		peekSession()
 		await openSession()
 	} catch (err) {
@@ -76,6 +84,7 @@ export async function performLaunch() {
 	loadCachedBootstrap(userId)
 
 	try {
+		setPhase(LaunchPhase.BOOTSTRAP)
 		await refreshRoomBootstrap()
 	} catch (err) {
 		const snap = getRoomState().snapshot
@@ -90,10 +99,22 @@ export async function performLaunch() {
 		}
 	}
 
-	if (!hasSpirit()) {
-		return { phase: LaunchPhase.NEEDS_AGREEMENT, missing: [], error: null }
+	if (hasSpirit()) {
+		return { phase: LaunchPhase.READY, missing: [], error: null }
 	}
-	return { phase: LaunchPhase.READY, missing: [], error: null }
+
+	setPhase(LaunchPhase.HATCHING)
+	const hatch = await runAutoHatch()
+	if (hatch.ok && hasSpirit()) {
+		return { phase: LaunchPhase.READY, missing: [], error: null }
+	}
+
+	return {
+		phase: LaunchPhase.ERROR,
+		missing: [],
+		error: (hatch && hatch.error) || new AppError(AppErrorCode.UNKNOWN, '', '孵化未完成'),
+		hatchFailed: true
+	}
 }
 
 function tryOfflineFromCache() {
@@ -110,6 +131,8 @@ export function errorMessage(error) {
 	if (!error) return '连不上，再试一次'
 	if (error.code === AppErrorCode.UNAUTHENTICATED) return '需要重新连接'
 	if (error.code === AppErrorCode.TIMED_OUT) return '连接超时，再试一次'
+	if (error.code === AppErrorCode.INVALID_INPUT) return '孵化参数无效，再试一次'
+	if (error.code === AppErrorCode.MODERATION_REJECTED) return '这句话不能用，再试一次'
 	if (error.message && error.message !== error.code) return error.message
 	return '连不上，房间还在'
 }

@@ -44,7 +44,9 @@ cp static/kelin.config.example.json static/kelin.config.json
 2. `GET {API_BASE_URL}/health/live`（无 Bearer）  
 3. 恢复或匿名创建 Supabase 会话  
 4. `GET /api/v1/bootstrap`（Bearer）  
-5. 有 spirit → 房间；无 spirit → 启动提示（孵化尚未接入）
+5. 有 spirit → 房间；**无 spirit → 程序自动孵化**（本地同意协议 + 默认蛋 `wild` / 名「未名」）  
+   - `POST /api/v1/spirits`（`client_id` 幂等）  
+   - 再 `GET /api/v1/bootstrap` 进入房间
 
 ## 房间 / Dock
 

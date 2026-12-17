@@ -17,15 +17,8 @@
 			<button class="btn" @click="retry">重新检测配置</button>
 		</view>
 
-		<view v-else-if="phase === 'needsAgreement'" class="card">
-			<text class="card-title">还没有精灵</text>
-			<text class="card-body">鉴权与 bootstrap 已完成。孵化（同意协议 → 选蛋 → POST /spirits）尚未接入 H5；可先进入巫师查看门禁态。</text>
-			<button class="btn" @click="goWizard">去巫师</button>
-			<button class="btn ghost" @click="retry">重新同步</button>
-		</view>
-
 		<view v-else-if="phase === 'recoverableError'" class="card">
-			<text class="card-title">连不上</text>
+			<text class="card-title">{{ hatchFailed ? '孵化未完成' : '连不上' }}</text>
 			<text class="card-body">{{ errText }}</text>
 			<button class="btn" @click="retry">再试一次</button>
 		</view>
@@ -52,13 +45,15 @@ export default {
 			missingKeys: [],
 			configMessage: '',
 			setupHint: '',
-			errText: ''
+			errText: '',
+			hatchFailed: false
 		}
 	},
 	computed: {
 		statusLine() {
 			if (this.phase === LaunchPhase.SIGNING_IN) return '正在连接…'
 			if (this.phase === LaunchPhase.BOOTSTRAP) return '正在同步房间…'
+			if (this.phase === LaunchPhase.HATCHING) return '正在孵化精灵…'
 			return '寄灵启动中…'
 		}
 	},
@@ -71,25 +66,22 @@ export default {
 			this.errText = ''
 			this.configMessage = ''
 			this.setupHint = ''
-			const result = await performLaunch()
+			this.hatchFailed = false
+			const result = await performLaunch((phase) => {
+				this.phase = phase
+			})
 			this.phase = result.phase
 			this.missingKeys = result.missing || []
 			this.configMessage = result.configMessage || ''
 			this.setupHint = result.setupHint || ''
+			this.hatchFailed = !!result.hatchFailed
 			if (result.phase === LaunchPhase.ERROR) {
 				this.errText = errorMessage(result.error)
 				return
 			}
 			if (result.phase === LaunchPhase.READY) {
 				uni.reLaunch({ url: '/pages/room/home' })
-				return
 			}
-			if (result.phase === LaunchPhase.NEEDS_AGREEMENT) {
-				this.phase = LaunchPhase.NEEDS_AGREEMENT
-			}
-		},
-		goWizard() {
-			uni.reLaunch({ url: '/pages/wizard/hub' })
 		}
 	}
 }
