@@ -238,7 +238,15 @@ async function fetchStaticJsonConfig() {
 					timeout: 5000,
 					success: (res) => {
 						if (res.statusCode >= 200 && res.statusCode < 300 && res.data) {
-							resolve(typeof res.data === 'string' ? JSON.parse(res.data) : res.data)
+							if (typeof res.data === 'string') {
+								try {
+									resolve(JSON.parse(res.data))
+								} catch (_) {
+									resolve(null)
+								}
+							} else {
+								resolve(res.data)
+							}
 						} else resolve(null)
 					},
 					fail: () => resolve(null)

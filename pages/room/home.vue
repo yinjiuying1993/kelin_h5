@@ -699,7 +699,7 @@ export default {
 	color: #9ba5b8;
 }
 .status-zone {
-	padding: 8px 0;
+	padding: 8px 0 calc(96px + env(safe-area-inset-bottom));
 	min-height: 28px;
 	display: flex;
 	flex-direction: column;
@@ -726,7 +726,17 @@ export default {
 	color: #f2f4f8;
 }
 .dock-wrap {
-	padding-bottom: 8px;
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 30;
+	padding: 8px 20px calc(16px + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	pointer-events: none;
+}
+.dock-wrap > * {
+	pointer-events: auto;
 }
 .drawer-mask,
 .sheet-mask {

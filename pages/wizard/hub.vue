@@ -148,7 +148,7 @@ export default {
 	height: 0;
 }
 .content {
-	padding: 12px 20px 8px;
+	padding: 12px 20px calc(104px + env(safe-area-inset-bottom));
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -329,6 +329,16 @@ export default {
 	letter-spacing: 0.4px;
 }
 .dock-wrap {
-	padding: 0 20px 16px;
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 30;
+	padding: 8px 20px calc(16px + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	pointer-events: none;
+}
+.dock-wrap > * {
+	pointer-events: auto;
 }
 </style>
