@@ -10,9 +10,11 @@
 		<text class="tagline">相处，会在身上留下痕迹</text>
 
 		<view v-if="phase === 'configMissing'" class="card">
-			<text class="card-title">缺少运行配置</text>
-			<text class="card-body">需要 SUPABASE_URL、SUPABASE_ANON_KEY、API_BASE_URL（与 iOS AppConfig 同键）。可通过 URL query 或 localStorage 注入。</text>
-			<text class="card-keys">{{ missingKeys.join(' · ') }}</text>
+			<text class="card-title">应用配置不可用</text>
+			<text class="card-body">{{ configMessage }}</text>
+			<text v-if="missingKeys.length" class="card-keys">{{ missingKeys.join(' · ') }}</text>
+			<text class="card-hint">{{ setupHint }}</text>
+			<button class="btn" @click="retry">重新检测配置</button>
 		</view>
 
 		<view v-else-if="phase === 'needsAgreement'" class="card">
@@ -48,6 +50,8 @@ export default {
 		return {
 			phase: LaunchPhase.LAUNCHING,
 			missingKeys: [],
+			configMessage: '',
+			setupHint: '',
 			errText: ''
 		}
 	},
@@ -65,9 +69,13 @@ export default {
 		async retry() {
 			this.phase = LaunchPhase.LAUNCHING
 			this.errText = ''
+			this.configMessage = ''
+			this.setupHint = ''
 			const result = await performLaunch()
 			this.phase = result.phase
 			this.missingKeys = result.missing || []
+			this.configMessage = result.configMessage || ''
+			this.setupHint = result.setupHint || ''
 			if (result.phase === LaunchPhase.ERROR) {
 				this.errText = errorMessage(result.error)
 				return
@@ -233,6 +241,12 @@ export default {
 .card-keys {
 	color: #f2b86b;
 	word-break: break-all;
+}
+.card-hint {
+	font-size: 12px;
+	line-height: 18px;
+	color: rgba(155, 165, 184, 0.85);
+	white-space: pre-wrap;
 }
 .btn {
 	margin-top: 6px;
