@@ -4,7 +4,7 @@
 		<view class="mark-wrap">
 			<view class="halo outer" />
 			<view class="halo inner" />
-			<image class="mark" src="/static/logo.png" mode="aspectFit" />
+			<image class="mark" src="/static/icons/AppIcon-192.png" mode="aspectFit" />
 		</view>
 		<text class="brand">寄灵</text>
 		<text class="tagline">相处，会在身上留下痕迹</text>
