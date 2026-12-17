@@ -1,6 +1,22 @@
 {
 	"pages": [
 		{
+			"path": "pages/launch/gate",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "刻灵",
+				"backgroundColor": "#10131B"
+			}
+		},
+		{
+			"path": "pages/room/home",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "房间",
+				"backgroundColor": "#10131B"
+			}
+		},
+		{
 			"path": "pages/wizard/hub",
 			"style": {
 				"navigationStyle": "custom",
@@ -61,8 +77,8 @@
 	"globalStyle": {
 		"navigationBarTextStyle": "white",
 		"navigationBarTitleText": "刻灵",
-		"navigationBarBackgroundColor": "#0E1016",
-		"backgroundColor": "#0E1016"
+		"navigationBarBackgroundColor": "#10131B",
+		"backgroundColor": "#10131B"
 	},
 	"uniIdRouter": {}
 }

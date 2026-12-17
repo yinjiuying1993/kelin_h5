@@ -7,6 +7,7 @@ import {
 } from '../config.js'
 import { AppError, AppErrorCode, mapErrorCode } from './errors.js'
 import { uuidv4 } from '../wizard/uuid.js'
+import { currentAccessToken, refreshAfterUnauthorized } from '../auth/session.js'
 
 function buildURL(path, query) {
 	const base = getApiBaseURL()
@@ -39,23 +40,23 @@ function extractPayload(body) {
 	return { data: body, error: null, requestID: '' }
 }
 
-/**
- * Live API request. Bearer + X-Request-ID. Write 120s / read 15s.
- */
-export function apiRequest({ method = 'GET', path, query, body, timeoutMs }) {
+async function resolveToken() {
+	try {
+		return await currentAccessToken()
+	} catch (_) {
+		return getAccessToken()
+	}
+}
+
+function rawRequest({ method, path, query, body, timeoutMs, token }) {
 	const requestID = uuidv4()
-	const token = getAccessToken()
 	const headers = {
 		Accept: 'application/json',
 		'X-Request-ID': requestID
 	}
-	if (token) {
-		headers.Authorization = `Bearer ${token}`
-	}
+	if (token) headers.Authorization = `Bearer ${token}`
 	const isWrite = method !== 'GET' && method !== 'HEAD'
-	if (isWrite) {
-		headers['Content-Type'] = 'application/json'
-	}
+	if (isWrite) headers['Content-Type'] = 'application/json'
 	const url = buildURL(path, query)
 	const timeout = timeoutMs != null ? timeoutMs : isWrite ? WRITE_TIMEOUT_MS : READ_TIMEOUT_MS
 
@@ -107,6 +108,23 @@ export function apiRequest({ method = 'GET', path, query, body, timeoutMs }) {
 			}
 		})
 	})
+}
+
+/**
+ * Live API request. Bearer + X-Request-ID. Write 120s / read 15s.
+ * On 401, refresh Supabase session once and retry (Android AccessTokenProvider).
+ */
+export async function apiRequest({ method = 'GET', path, query, body, timeoutMs }) {
+	let token = await resolveToken()
+	try {
+		return await rawRequest({ method, path, query, body, timeoutMs, token })
+	} catch (err) {
+		if (!(err instanceof AppError) || err.code !== AppErrorCode.UNAUTHENTICATED || !token) {
+			throw err
+		}
+		token = await refreshAfterUnauthorized(token)
+		return rawRequest({ method, path, query, body, timeoutMs, token })
+	}
 }
 
 export function apiGet(path, query, timeoutMs) {
